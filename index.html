@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="guri-build" content="20261217-1545-live-status">
 <title>구리컴퍼니 · GURI COMPANY</title>
 <meta name="description" content="찬이님의 1인 AI 오피스 - 피클·뮤즈(Meta)·챗지피티(GPT)·클로드·제미나이가 함께 일하고 있어요">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23b79cf5'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
@@ -287,6 +288,20 @@
   .ov-text{font-size:11.8px;color:#564d70;line-height:1.55;word-break:break-word}
   .ov-text .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 
+  /* ---------- 실시간 근무 상태 ---------- */
+  .ov-livebar{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 0}
+  .ov-chip{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+    font-size:10.5px;font-weight:800;background:#f3efff;color:#6c53b8;
+    border:1px solid rgba(178,160,232,.32);white-space:nowrap
+  }
+  .ov-chip.live{background:#e8f9f1;color:#2c8a63;border-color:rgba(63,191,134,.34)}
+  .ov-chip.pend{background:#fff4e4;color:#a5712a;border-color:rgba(240,180,106,.42)}
+  .ov-badge .auto{
+    font-style:normal;font-size:8.5px;font-weight:800;padding:0 4px;border-radius:999px;
+    background:rgba(255,255,255,.66);opacity:.9
+  }
+
   /* ---------- modal ---------- */
   .modal{
     position:fixed;inset:0;display:none;place-items:center;padding:18px;z-index:60;
@@ -389,6 +404,7 @@
           <div class="room-badge">👀</div>
           <div><b>구리컴퍼니 진행 현황</b><span>지금 누가 무엇을 하고 있는지 한눈에 보여요</span></div>
         </div>
+        <div class="ov-livebar" id="ovLive"></div>
         <p class="ov-sec">👥 지금 AI 직원별 현재 업무</p>
         <div class="ov-staff" id="ovStaff"></div>
         <p class="ov-sec">📈 구리컴퍼니 핵심 숫자</p>
@@ -545,7 +561,8 @@
 
   <p class="foot">
     구리컴퍼니 · GURI COMPANY<br>
-    <a href="https://console.firebase.google.com/project/guri-company/firestore/data" target="_blank" rel="noopener">Firestore 데이터 보기</a>
+    <a href="https://console.firebase.google.com/project/guri-company/firestore/data" target="_blank" rel="noopener">Firestore 데이터 보기</a><br>
+    <span id="buildTag">빌드 확인 중…</span>
   </p>
 </div>
 
@@ -717,24 +734,117 @@ function staffList() {
   return list.slice().sort((a, b) => (a.order || 99) - (b.order || 99));
 }
 
+/* ---------- 5-0. 실시간 근무 상태 자동 판별 ---------- */
+const ACTIVE_MS = 30 * 60 * 1000;          // 최근 30분 안에 보고를 올렸으면 일하는 중
+const ORDER_LIFE_MS = 6 * 60 * 60 * 1000;  // 업무 지시가 이보다 오래됐으면 '처리 중'으로 보지 않음
+const STICKY_MS = 12 * 60 * 60 * 1000;     // '일하는 중'으로 저장된 상태를 믿어 주는 시간
+const ORDER_RE = /\[([^\]]*?)(?:→|->)\s*([^\]]+)\]/;
+
+function msgText(m) { return String((m && m.text) || ""); }
+
+function aliasList(s) {
+  const set = new Set();
+  [s.id, s.name, s.sub, (PEOPLE[s.id] || {}).label].forEach((v) => { if (v) set.add(String(v).trim()); });
+  const extra = {
+    pickle:  ["피클", "농심", "실장"],
+    muse:    ["뮤즈", "Meta"],
+    chatgpt: ["챗지피티", "챗GPT", "ChatGPT", "GPT"],
+    claude:  ["클로드", "Claude"],
+    gemini:  ["제미나이", "Gemini"]
+  }[s.id] || [];
+  extra.forEach((v) => set.add(v));
+  set.delete("");
+  return Array.from(set).map((v) => v.replace(/\s+/g, "").toLowerCase());
+}
+
+/* "[업무 지시 → 뮤즈]" / "[피클 → 뮤즈]" 에서 받는 사람 이름만 뽑습니다 */
+function orderRecipient(m) {
+  const hit = msgText(m).match(ORDER_RE);
+  if (!hit) return "";
+  return hit[2].trim().replace(/^[\s"'「『\[(]+/, "").replace(/[\s\]"'」』).,!~…]+$/, "");
+}
+function isOrderTo(s, m) {
+  const to = orderRecipient(m).replace(/\s+/g, "").toLowerCase();
+  if (!to) return false;
+  return aliasList(s).some((a) => to.startsWith(a));
+}
+function isOrderMessage(m) {
+  const t = msgText(m);
+  return ORDER_RE.test(t) || /\[[^\]]*(업무\s*지시|지시)[^\]]*\]/.test(t);
+}
+function latestOf(pred) {
+  let best = null, bestMs = -1;
+  S.messages.forEach((m) => {
+    if (!pred(m)) return;
+    const ms = msOf(m) || 0;
+    if (ms >= bestMs) { bestMs = ms; best = m; }
+  });
+  return best;
+}
+function lastOwn(s) { return latestOf((m) => m.senderId === s.id); }
+function lastOrderTo(s) { return latestOf((m) => isOrderTo(s, m) && m.senderId !== s.id); }
+
+/* aiStaff 문서의 status + 최근 30분 활동 + 미회신 업무 지시를 합쳐 지금 상태를 정합니다 */
+function staffState(s) {
+  const now = Date.now();
+  const own = lastOwn(s);
+  const ownMs = own ? (msOf(own) || 0) : 0;
+  const order = lastOrderTo(s);
+  const orderMs = order ? (msOf(order) || 0) : 0;
+  const base = String(s.status || "대기 중").trim();
+  const pending = !!(order && orderMs > ownMs && now - orderMs <= ORDER_LIFE_MS);
+  const recent = !!(ownMs && now - ownMs <= ACTIVE_MS);
+  const awake = !ownMs || now - ownMs <= STICKY_MS;
+
+  if (base === "휴식 중") return { status: "휴식 중", auto: false, why: "직접 정한 휴식", own, order, pending: false };
+  if (pending) return { status: "일하는 중", auto: base !== "일하는 중", why: "업무 지시 처리 중 · 아직 보고 전", own, order, pending: true };
+  if (recent) return { status: "일하는 중", auto: base !== "일하는 중", why: "최근 30분 안에 보고를 올림", own, order, pending: false };
+  if (base === "일하는 중" && awake) return { status: "일하는 중", auto: false, why: "직접 정한 상태 · 최근 활동 있음", own, order, pending: false };
+  if (base === "일하는 중") return { status: "대기 중", auto: true, why: `${Math.floor(STICKY_MS / 3600000)}시간 넘게 활동이 없어 자동 대기로`, own, order, pending: false };
+  return { status: base, auto: false, why: "", own, order, pending: false };
+}
+
+function agoLabel(m) {
+  const ms = msOf(m);
+  if (!ms) return "방금 전";
+  const min = Math.floor(Math.max(0, Date.now() - ms) / 60000);
+  if (min < 1) return "방금 전";
+  if (min < 60) return `${min}분 전`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h}시간 전`;
+  return `${Math.floor(h / 24)}일 전`;
+}
+
+/* 오늘(KST) 올라온 업무 지시·전달 건수 + 아직 안 끝난 tasks */
+function todayOrderCount() {
+  return S.messages.filter((m) => isToday(m) && isOrderMessage(m)).length;
+}
+function assignedCount() {
+  return todayOrderCount() + S.tasks.filter((t) => !t.done).length;
+}
+function workingCount(list) {
+  return list.filter((s) => staffState(s).status === "일하는 중").length;
+}
+
 function renderHeader() {
   const list = staffList();
-  const working = list.filter((s) => s.status === "일하는 중").length;
-  $("#liveText").textContent = `근무 중 ${list.length + 1}명 · 대표 찬이님 + AI 비서 ${list.length}명`;
+  const working = workingCount(list);
+  $("#liveText").textContent = `근무 중 ${list.length + 1}명 · 지금 ${working}명이 일하는 중`;
   $("#staffTitle").textContent = `AI 비서 ${list.length}명이 사무실에 있어요`;
   $("#mWorking").textContent = `${working}/${list.length}`;
 
-  const todayAssigned = S.tasks.filter((t) => isToday(t)).length;
-  $("#mAssigned").textContent = todayAssigned || (S.messages.filter((m) => m.senderId === "chani" && isToday(m)).length);
+  $("#mAssigned").textContent = assignedCount();
   $("#mMine").textContent = S.tasks.filter((t) => !t.done && (t.owner || "chani") === "chani").length;
   $("#mMemos").textContent = S.messages.length;
 
   $("#staffRow").innerHTML = list.map((s) => {
-    const live = s.status === "일하는 중";
-    return `<button class="pill" data-status="${s.id}" title="누르면 상태가 바뀝니다">
+    const st = staffState(s);
+    const tip = [st.why, st.own ? `마지막 활동 ${agoLabel(st.own)}` : "아직 올린 보고 없음"]
+      .filter(Boolean).join(" · ") + " · 누르면 상태가 바뀝니다";
+    return `<button class="pill" data-status="${s.id}" title="${esc(tip)}">
       <i style="background:${s.color || "#b79cf5"}"></i>${esc(s.name)}
-      <small>(${esc(s.sub || (s.role ? s.role.split(" · ")[0] : "AI"))}) · ${esc(s.status || "대기 중")}</small>
-      ${live ? '<i class="dot" style="margin-left:2px"></i>' : ""}
+      <small>(${esc(s.sub || (s.role ? s.role.split(" · ")[0] : "AI"))}) · ${esc(st.status)}${st.auto ? " ·자동" : ""}</small>
+      ${st.status === "일하는 중" ? '<i class="dot" style="margin-left:2px"></i>' : ""}
     </button>`;
   }).join("");
 }
@@ -795,7 +905,8 @@ function renderTasks() {
 function renderFloor() {
   const list = staffList();
   $("#floorGrid").innerHTML = ROOMS.map((r) => {
-    const who = list.filter((s) => (s.room || "lobby") === r.id);
+    const who = list.filter((s) => (s.room || "lobby") === r.id)
+      .map((s) => { const st = staffState(s); return { name: s.name, status: st.status, auto: st.auto, color: s.color }; });
     const people = r.id === "ceo"
       ? [{ name: "찬이님", status: "대표", color: "#a78bfa" }, ...who]
       : who;
@@ -858,23 +969,41 @@ function renderOverview() {
   const byTime = S.messages.slice().sort((a, b) => (msOf(b) || 0) - (msOf(a) || 0));
   const roomEmoji = (id) => (ROOMS.find((r) => r.id === id) || {}).emoji || "#";
 
-  /* 1) AI 직원별 현재 업무 (aiStaff 상태 + 최신 messages 요약) */
+  /* 0) 지금 이 순간의 요약 (30초마다 다시 계산) */
+  const liveEl = $("#ovLive");
+  if (liveEl) {
+    const states = list.map((s) => staffState(s));
+    const working = states.filter((x) => x.status === "일하는 중").length;
+    const pending = states.filter((x) => x.pending).length;
+    liveEl.innerHTML =
+      `<span class="ov-chip live"><i class="dot"></i>지금 ${working}/${list.length}명 일하는 중</span>` +
+      `<span class="ov-chip">오늘 맡긴 일 ${assignedCount()}건</span>` +
+      (pending
+        ? `<span class="ov-chip pend">지시 처리 중 ${pending}건</span>`
+        : `<span class="ov-chip">지시 처리 중 0건</span>`) +
+      `<span class="ov-chip">${hhmm({ ts: Date.now() })} 기준</span>`;
+  }
+
+  /* 1) AI 직원별 현재 업무 (aiStaff 상태 + 최근 활동·미회신 지시 + 최신 messages 요약) */
   staffEl.innerHTML = list.map((s) => {
     const p = person(s.id);
+    const st = staffState(s);
     const last = byTime.find((m) => m.senderId === s.id);
     const line = last ? oneLine(last.text) : "";
     const color = s.color || p.color || "#b79cf5";
+    const badgeTip = [st.why, last ? `마지막 활동 ${agoLabel(last)}` : "아직 올린 보고 없음"]
+      .filter(Boolean).join(" · ");
     return `<div class="ov-person">
       <div class="ov-av" style="background:${color}">${esc(String(s.name || p.label).slice(0, 1))}</div>
       <div class="ov-body">
         <div class="ov-name">
           <b>${esc(s.name || p.label)}</b><small>${esc(s.sub || "")}</small>
-          <span class="ov-badge ${statusClass(s.status)}"><i></i>${esc(s.status || "대기 중")}</span>
+          <span class="ov-badge ${statusClass(st.status)}" title="${esc(badgeTip)}"><i></i>${esc(st.status)}${st.auto ? '<em class="auto">자동</em>' : ""}</span>
         </div>
         <div class="ov-role">${esc(s.role || "AI 직원")} · ${esc(roomName(s.room || "lobby"))}</div>
         <div class="ov-last"${line ? ` title="${esc(line)}"` : ""}>
           ${last
-            ? `<span class="ov-line">${esc(line)}</span><time>마지막 활동 · ${esc(whenLabel(last))}</time>`
+            ? `<span class="ov-line">${esc(line)}</span><time>마지막 활동 · ${esc(agoLabel(last))} (${esc(whenLabel(last))})</time>`
             : `<span class="ov-line" style="color:#a49cbb">아직 올린 보고가 없어요</span>`}
         </div>
       </div>
@@ -1031,7 +1160,8 @@ document.addEventListener("click", async (e) => {
   if (t.dataset.status) {
     const s = staffList().find((x) => x.id === t.dataset.status);
     if (!s) return;
-    const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(s.status) + 1) % STATUS_CYCLE.length];
+    const shown = staffState(s).status;   // 화면에 보이는 상태에서 이어서 바꿉니다
+    const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(shown) + 1) % STATUS_CYCLE.length];
     if (!db || S.demo) { S.staff = staffList().map((x) => (x.id === s.id ? { ...x, status: next } : x)); renderAll(); return; }
     try { await setDoc(doc(db, "aiStaff", s.id), { status: next }, { merge: true }); }
     catch (err) { toast("상태를 바꾸지 못했어요"); }
@@ -1118,8 +1248,19 @@ $("#btnInviteSave").addEventListener("click", async () => {
 });
 
 /* ---------- 10. 시작 ---------- */
+const BUILD = (document.querySelector('meta[name="guri-build"]') || {}).content || "";
+if (BUILD) {
+  const tag = $("#buildTag");
+  if (tag) tag.textContent = `빌드 ${BUILD}`;
+  document.documentElement.setAttribute("data-build", BUILD);
+  console.info("구리컴퍼니 빌드", BUILD);
+}
+
 renderAll();
 startFirestore();
+
+/* 30초마다 다시 계산해 '일하는 중'과 지표가 시간에 따라 살아 움직이게 합니다 */
+setInterval(() => { renderHeader(); renderFloor(); renderOverview(); }, 30000);
 
 /* applied.txt에서 무료 이벤트 응모 건수를 실시간 반영 (실패 시 279 유지) */
 fetch("applied.txt", { cache: "no-store" })
