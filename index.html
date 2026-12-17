@@ -221,6 +221,72 @@
   }
   .who-send{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 
+  /* ---------- overview (진행 현황) ---------- */
+  .overview{padding:16px}
+  .ov-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .ov-top .room-badge{width:38px;height:38px;font-size:16px}
+  .ov-top b{font-size:15px;font-weight:800;letter-spacing:-.03em;display:block}
+  .ov-top span{font-size:11px;color:var(--ink-faint)}
+  .ov-sec{font-size:11px;font-weight:800;color:#8b7fb0;letter-spacing:.02em;margin:15px 0 7px;display:flex;align-items:center;gap:6px}
+  .ov-sec:first-of-type{margin-top:0}
+  .ov-staff{display:grid;gap:8px}
+  .ov-person{
+    display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(249,245,255,.92));
+    border:1px solid rgba(200,184,242,.34)
+  }
+  .ov-av{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 3px 8px rgba(160,140,210,.22);margin-top:1px
+  }
+  .ov-body{flex:1;min-width:0}
+  .ov-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ov-name b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+  .ov-name small{font-size:10px;color:var(--ink-faint);font-weight:700}
+  .ov-badge{
+    margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+    font-size:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap
+  }
+  .ov-badge i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  .ov-badge.work{background:rgba(63,191,134,.15);color:#22865c}
+  .ov-badge.idle{background:rgba(183,156,245,.16);color:#7460ad}
+  .ov-badge.done{background:rgba(147,189,255,.22);color:#4468a8}
+  .ov-badge.rest{background:rgba(240,140,192,.16);color:#a2567d}
+  .ov-role{font-size:10.5px;color:#8d84a7;font-weight:700;margin-top:2px}
+  .ov-last{
+    margin-top:6px;padding:7px 9px;border-radius:11px;background:rgba(244,239,255,.85);
+    border:1px solid rgba(205,190,245,.36);font-size:11.5px;color:#564d70;line-height:1.45
+  }
+  .ov-last .ov-line{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ov-last time{display:block;font-size:9.5px;color:var(--ink-faint);font-weight:700;margin-top:3px}
+  .ov-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ov-kpi{
+    padding:11px 12px;border-radius:16px;
+    background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(248,243,255,.92));
+    border:1px solid rgba(200,184,242,.34)
+  }
+  .ov-kpi .k-top{display:flex;align-items:baseline;gap:4px}
+  .ov-kpi b{font-size:19px;font-weight:800;letter-spacing:-.03em;color:#5a4396}
+  .ov-kpi .k-unit{font-size:11px;font-weight:800;color:#7b6ea0}
+  .ov-kpi .k-label{display:block;font-size:10.5px;font-weight:800;color:#6e6490;margin-top:1px}
+  .ov-kpi .k-sub{display:block;font-size:9.8px;color:var(--ink-faint);font-weight:600;margin-top:4px;line-height:1.45}
+  .ov-kpi .k-sub a{color:#8a6fd0;text-decoration:underline}
+  .ov-timeline{display:grid;gap:8px}
+  .ov-item{padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.9);border:1px solid rgba(200,184,242,.32)}
+  .ov-item-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+  .ov-room{
+    display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;
+    font-size:9.5px;font-weight:800;background:rgba(183,156,245,.16);color:#6a55a8
+  }
+  .ov-room.ceo{background:rgba(250,215,160,.32);color:#8a6420}
+  .ov-room.content{background:rgba(143,217,189,.24);color:#2e7d62}
+  .ov-room.events{background:rgba(249,184,214,.24);color:#a5577d}
+  .ov-room.finance{background:rgba(147,189,255,.24);color:#43689f}
+  .ov-item-head b{font-size:11px;font-weight:800}
+  .ov-item-head time{margin-left:auto;font-size:9.5px;color:var(--ink-faint);font-weight:700}
+  .ov-text{font-size:11.8px;color:#564d70;line-height:1.55;word-break:break-word}
+  .ov-text .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+
   /* ---------- modal ---------- */
   .modal{
     position:fixed;inset:0;display:none;place-items:center;padding:18px;z-index:60;
@@ -298,6 +364,7 @@
   <!-- ================= TABS ================= -->
   <nav class="tabs" id="tabs">
     <button class="tab" data-room="floor">전체 평면도</button>
+    <button class="tab" data-room="overview">👀 진행 현황</button>
     <button class="tab active" data-room="lobby">사내 채팅방</button>
     <button class="tab" data-room="ceo">대표실</button>
     <button class="tab" data-room="content">콘텐츠팀</button>
@@ -312,6 +379,22 @@
         <h3>구리컴퍼니 오피스 평면도</h3>
         <p class="sub">방을 누르면 그 부서로 들어가요. AI 이름을 누르면 상태가 바뀝니다.</p>
         <div class="grid" id="floorGrid"></div>
+      </div>
+    </section>
+
+    <!-- ---------- 진행 현황 (한눈에 보기) ---------- -->
+    <section class="panel" id="p-overview">
+      <div class="card overview">
+        <div class="ov-top">
+          <div class="room-badge">👀</div>
+          <div><b>구리컴퍼니 진행 현황</b><span>지금 누가 무엇을 하고 있는지 한눈에 보여요</span></div>
+        </div>
+        <p class="ov-sec">👥 지금 AI 직원별 현재 업무</p>
+        <div class="ov-staff" id="ovStaff"></div>
+        <p class="ov-sec">📈 구리컴퍼니 핵심 숫자</p>
+        <div class="ov-kpis" id="ovKpis"></div>
+        <p class="ov-sec">🗂 최근 주요 협업 타임라인</p>
+        <div class="ov-timeline" id="ovTimeline"></div>
       </div>
     </section>
 
@@ -745,6 +828,104 @@ function renderConn() {
   else { dot.className = "dot idle"; txt.textContent = "연결 중…"; }
 }
 
+/* ---------- 5-b. 진행 현황 (한눈에 보기) ---------- */
+const OV = { applied: 279 };
+
+function whenLabel(m) {
+  const ms = msOf(m);
+  if (!ms) return "방금";
+  const d = new Date(ms + KST), t = new Date(Date.now() + KST);
+  const same = d.getUTCFullYear() === t.getUTCFullYear() && d.getUTCMonth() === t.getUTCMonth() && d.getUTCDate() === t.getUTCDate();
+  return (same ? "" : `${d.getUTCMonth() + 1}/${d.getUTCDate()} `) + hhmm(m);
+}
+function oneLine(text) {
+  return String(text || "")
+    .replace(/```/g, " ")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^#+\s*/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function statusClass(st) {
+  return ({ "일하는 중": "work", "대기 중": "idle", "완료": "done", "휴식 중": "rest" })[st] || "idle";
+}
+const OV_KEY_RE = /^\[|업무 지시|보고|공지|접수 완료|처리 결과|확정|응모완료|발표|출판 완료|승인|정산|결과|완료/;
+
+function renderOverview() {
+  const staffEl = $("#ovStaff"), kpiEl = $("#ovKpis"), tlEl = $("#ovTimeline");
+  if (!staffEl) return;
+  const list = staffList();
+  const byTime = S.messages.slice().sort((a, b) => (msOf(b) || 0) - (msOf(a) || 0));
+  const roomEmoji = (id) => (ROOMS.find((r) => r.id === id) || {}).emoji || "#";
+
+  /* 1) AI 직원별 현재 업무 (aiStaff 상태 + 최신 messages 요약) */
+  staffEl.innerHTML = list.map((s) => {
+    const p = person(s.id);
+    const last = byTime.find((m) => m.senderId === s.id);
+    const line = last ? oneLine(last.text) : "";
+    const color = s.color || p.color || "#b79cf5";
+    return `<div class="ov-person">
+      <div class="ov-av" style="background:${color}">${esc(String(s.name || p.label).slice(0, 1))}</div>
+      <div class="ov-body">
+        <div class="ov-name">
+          <b>${esc(s.name || p.label)}</b><small>${esc(s.sub || "")}</small>
+          <span class="ov-badge ${statusClass(s.status)}"><i></i>${esc(s.status || "대기 중")}</span>
+        </div>
+        <div class="ov-role">${esc(s.role || "AI 직원")} · ${esc(roomName(s.room || "lobby"))}</div>
+        <div class="ov-last"${line ? ` title="${esc(line)}"` : ""}>
+          ${last
+            ? `<span class="ov-line">${esc(line)}</span><time>마지막 활동 · ${esc(whenLabel(last))}</time>`
+            : `<span class="ov-line" style="color:#a49cbb">아직 올린 보고가 없어요</span>`}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  /* 2) 구리컴퍼니 핵심 숫자 4종 */
+  kpiEl.innerHTML = `
+    <div class="ov-kpi">
+      <div class="k-top"><b id="ovAppliedCount">${OV.applied}</b><span class="k-unit">건</span></div>
+      <span class="k-label">무료 이벤트</span>
+      <span class="k-sub">목표 무한대 진행 중 · <a href="applied.txt" target="_blank" rel="noopener">중복 방지 목록 applied.txt</a> 공개</span>
+    </div>
+    <div class="ov-kpi">
+      <div class="k-top"><b>12</b><span class="k-unit">건</span></div>
+      <span class="k-label">공모전 출품</span>
+      <span class="k-sub">3건 결과 발표 대기</span>
+    </div>
+    <div class="ov-kpi">
+      <div class="k-top"><b>8</b><span class="k-unit">종</span></div>
+      <span class="k-label">부업 채널</span>
+      <span class="k-sub">KDP 출판 완료 · Payoneer 승인 완료</span>
+    </div>
+    <div class="ov-kpi">
+      <div class="k-top"><b>5분</b><span class="k-unit">감시</span></div>
+      <span class="k-label">자동화 파이프라인</span>
+      <span class="k-sub">5분 감시 가동 중 · 제미나이 무인 연동</span>
+    </div>`;
+
+  /* 3) 최근 주요 협업 타임라인 (핵심 보고/지시만 최신 10개) */
+  const core = byTime.filter((m) => m.senderId !== "chani" && OV_KEY_RE.test(m.text || "")).slice(0, 10);
+  if (!core.length) {
+    tlEl.innerHTML = `<div class="empty">아직 주요 보고가 없어요.</div>`;
+    return;
+  }
+  tlEl.innerHTML = core.map((m) => {
+    const p = person(m.senderId);
+    const room = m.room || "lobby";
+    const lines = String(m.text || "").split("\n").map((x) => x.replace(/\*\*|__|`/g, "").trim()).filter(Boolean);
+    const preview = lines.slice(0, 3).join("\n");
+    return `<div class="ov-item">
+      <div class="ov-item-head">
+        <span class="ov-room ${esc(room)}">${esc(roomEmoji(room))} ${esc(roomName(room))}</span>
+        <b style="color:${esc(p.color || "#7b7391")}">${esc(m.sender || p.label)}</b>
+        <time>${esc(whenLabel(m))}</time>
+      </div>
+      <div class="ov-text"><span class="t">${esc(preview)}</span></div>
+    </div>`;
+  }).join("");
+}
+
 function renderAll() {
   renderHeader();
   renderSenderChips();
@@ -753,6 +934,7 @@ function renderAll() {
   renderFloor();
   renderWhoSend();
   renderConn();
+  renderOverview();
 }
 
 /* ---------- 6. Firestore 구독 ---------- */
@@ -938,6 +1120,15 @@ $("#btnInviteSave").addEventListener("click", async () => {
 /* ---------- 10. 시작 ---------- */
 renderAll();
 startFirestore();
+
+/* applied.txt에서 무료 이벤트 응모 건수를 실시간 반영 (실패 시 279 유지) */
+fetch("applied.txt", { cache: "no-store" })
+  .then((r) => (r.ok ? r.text() : ""))
+  .then((txt) => {
+    const n = txt.split("\n").filter((l) => l.includes("|") && !l.trim().startsWith("#")).length;
+    if (n > 0) { OV.applied = n; renderOverview(); }
+  })
+  .catch(() => {});
 </script>
 </body>
 </html>
