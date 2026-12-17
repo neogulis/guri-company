@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="guri-build" content="20261217-1545-live-status">
+<meta name="guri-build" content="20261217-1605-fix-unconnected">
 <title>구리컴퍼니 · GURI COMPANY</title>
 <meta name="description" content="찬이님의 1인 AI 오피스 - 피클·뮤즈(Meta)·챗지피티(GPT)·클로드·제미나이가 함께 일하고 있어요">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23b79cf5'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
@@ -739,6 +739,8 @@ const ACTIVE_MS = 30 * 60 * 1000;          // 최근 30분 안에 보고를 올�
 const ORDER_LIFE_MS = 6 * 60 * 60 * 1000;  // 업무 지시가 이보다 오래됐으면 '처리 중'으로 보지 않음
 const STICKY_MS = 12 * 60 * 60 * 1000;     // '일하는 중'으로 저장된 상태를 믿어 주는 시간
 const ORDER_RE = /\[([^\]]*?)(?:→|->)\s*([^\]]+)\]/;
+/* 아직 연동하지 않은 직원: 실제로 지시를 받아 처리하지 않으므로 자동 '일하는 중' 판정을 하지 않습니다 */
+const UNCONNECTED = new Set(["chatgpt", "claude"]);
 
 function msgText(m) { return String((m && m.text) || ""); }
 
@@ -797,6 +799,11 @@ function staffState(s) {
   const awake = !ownMs || now - ownMs <= STICKY_MS;
 
   if (base === "휴식 중") return { status: "휴식 중", auto: false, why: "직접 정한 휴식", own, order, pending: false };
+  /* claude·chatgpt는 연동 전이라, 직접 '일하는 중'으로 정해 둔 게 아니면 대기 중으로만 표시합니다 */
+  if (UNCONNECTED.has(s.id) && base !== "일하는 중") {
+    const shown = base === "완료" ? "완료" : "대기 중";
+    return { status: shown, auto: false, why: "연동 전 · 지시가 와도 자동으로 일하는 중이 되지 않아요", own, order, pending: false };
+  }
   if (pending) return { status: "일하는 중", auto: base !== "일하는 중", why: "업무 지시 처리 중 · 아직 보고 전", own, order, pending: true };
   if (recent) return { status: "일하는 중", auto: base !== "일하는 중", why: "최근 30분 안에 보고를 올림", own, order, pending: false };
   if (base === "일하는 중" && awake) return { status: "일하는 중", auto: false, why: "직접 정한 상태 · 최근 활동 있음", own, order, pending: false };
