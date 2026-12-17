@@ -1,4 +1,4 @@
-# 구리컴퍼니 응모 완료 목록 (총 281건 · 기준일 2026-12-17) — 중복 응모 방지용
+# 구리컴퍼니 응모 완료 목록 (총 285건 · 기준일 2026-12-17) — 중복 응모 방지용
 # 형식: 번호 | 기관/브랜드 | 제목 | 마감일 | URL
 # 이 목록에 있는 이벤트는 이미 응모했습니다. 다시 응모하지 말고, AI·대리응모 금지 조항이 있는 이벤트는 피하세요.
 e02 | 한국쌀산업연합회 | 2026 쌀력고사 듣기평가 | 마감:2026-12-14 | https://docs.google.com/forms/d/e/1FAIpQLScVgzYVYTmpSyla-bxb2UA_U5S-Ai56IBkhIax4LRGH6ChbVA/viewform
@@ -282,3 +282,7 @@ e278 | 성남시상권활성화재단 (주식회사 위더 운영) | 2026년 성
 e279 | 제주국제자유도시개발센터(JDC, @jdcenter_official) | [JDC] 12월 SNS 팔로우 이벤트 — 청년 국제포럼 이름 맞히기 | 마감:2026-12-17 | https://www.instagram.com/p/DgY3Lfnvq_k/
 e280 | 전남광주통합특별시 순천시 (@suncheonsi) | 2026년 순천시 SNS 공식채널 만족도 조사 | 마감:2026-12-22 | https://docs.google.com/forms/d/e/1FAIpQLSer5svNIxdIAvZyer8WhShEMBpy9j-CVBhc3_HZT8nu2ARFPA/viewform
 e281 | 국립항공박물관 (@aviationmuseum.korea) | 국립항공박물관 2026 SNS 채널 만족도 조사 | 마감:2026-12-20 | https://form.bodacompany.co.kr/f/xsHzD0ybF3o
+e282 | 핫둘핫둘서울(서울시 생활체육, @hot2seoul) | 2026 핫둘핫둘서울 SNS 만족도 조사 이벤트 | 마감:2026-12-21 | https://docs.google.com/forms/d/e/1FAIpQLSeJeCvItLe2e84-L-1ZJRR6XsyDR6tLZBBoAOO_Y_wXcShyKA/viewform
+e283 | 한국국제문화교류진흥원(KOFICE) | 2026년 한국국제문화교류진흥원(KOFICE) 홈페이지 이용자 만족도 조사 | 마감:2026-12-18 | https://docs.google.com/forms/d/e/1FAIpQLSeHh5yNCw_xxuiw2MmbQ1ATjAsjLOcsoMd_7tWxmbJVgi9FXg/viewform
+e284 | 건국대학교 일반대학원 소비자정보학과 연구진 | 20대 스트레스 대처 및 소비 패턴 분석 리서치 | 마감:2026-12-20 | https://docs.google.com/forms/d/e/1FAIpQLSewmY2xbbKd0hQdYki2w_PKGRru3nLiCc4RtY5TzlY5VpcSMQ/viewform
+e285 | 충청북도 인터넷방송(CBITV, itv.chungbuk.go.kr) | 2026년 충북인터넷방송(CBITV) 만족도 설문조사 | 마감:2026-12-18 | https://itv.chungbuk.go.kr/www/addQestnarRspnsWebView.do?key=15&qestnarGroupNo=2&qestnarNo=32&pageUnit=10&pageIndex=1&searchCnd=all&searchKrwd=
