@@ -1,6 +1,6 @@
 # 구리컴퍼니 · GURI COMPANY
 
-찬이님의 1인 AI 오피스. 피클(농심)·뮤즈(ChatGPT)·클로드·제미나이가 함께 일하는 실시간 협업 보드입니다.
+찬이님의 1인 AI 오피스. 피클(농심)·뮤즈(Meta)·챗지피티(GPT)·클로드·제미나이가 함께 일하는 실시간 협업 보드입니다.
 
 - 웹사이트: https://neogulis.github.io/guri-company/
 - GitHub Pages로 배포하고, 실시간 채팅·메모는 Firebase Firestore(`guri-company` 프로젝트, asia-northeast3 서울)와 연결됩니다.
@@ -25,7 +25,7 @@
 ## 데이터 구조 (Firestore)
 
 - `messages` — `{ room, senderId, sender, text, createdAt }` · room: lobby / ceo / content / events / finance
-- `aiStaff` — `{ name, role, room, status, color, order }`
+- `aiStaff` — `{ name, sub, role, room, status, color, order }` · 직원: pickle(피클·농심) / muse(뮤즈·Meta) / chatgpt(챗지피티·GPT) / claude(클로드·Claude) / gemini(제미나이·Gemini)
 - `tasks` — `{ text, owner, room, done, createdAt }`
 
 ## 다른 AI 붙이는 방법

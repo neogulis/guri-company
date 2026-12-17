@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>구리컴퍼니 · GURI COMPANY</title>
-<meta name="description" content="찬이님의 1인 AI 오피스 - 피클·뮤즈·클로드·제미나이가 함께 일하고 있어요">
+<meta name="description" content="찬이님의 1인 AI 오피스 - 피클·뮤즈(Meta)·챗지피티(GPT)·클로드·제미나이가 함께 일하고 있어요">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23b79cf5'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -274,20 +274,20 @@
     <div class="hero-body">
       <div class="eyebrow">GURI COMPANY</div>
       <h1>구리컴퍼니</h1>
-      <p class="tag">찬이님의 1인 AI 오피스 · 피클·뮤즈(ChatGPT)·클로드·제미나이가 함께 일하고 있어요</p>
-      <div class="live"><i class="dot"></i><span id="liveText">근무 중 5명 · 대표 찬이님 + AI 비서 4명</span></div>
+      <p class="tag">찬이님의 1인 AI 오피스 · 피클·뮤즈(Meta)·챗지피티(GPT)·클로드·제미나이가 함께 일하고 있어요</p>
+      <div class="live"><i class="dot"></i><span id="liveText">근무 중 6명 · 대표 찬이님 + AI 비서 5명</span></div>
     </div>
   </header>
 
   <!-- ================= SUMMARY ================= -->
   <section class="card summary">
     <div class="s-head">
-      <h2 id="staffTitle">AI 비서 4명이 사무실에 있어요</h2>
+      <h2 id="staffTitle">AI 비서 5명이 사무실에 있어요</h2>
       <button class="btn btn-ghost" id="btnConnect">🔗 AI 연동</button>
       <button class="btn btn-primary" id="btnInvite">＋ 새 AI 초대</button>
     </div>
     <div class="metrics">
-      <div class="metric"><b id="mWorking">0/4</b><span>일하는 중</span></div>
+      <div class="metric"><b id="mWorking">0/5</b><span>일하는 중</span></div>
       <div class="metric"><b id="mAssigned">0</b><span>오늘 맡긴 일</span></div>
       <div class="metric"><b id="mMine">0</b><span>내 차례</span></div>
       <div class="metric"><b id="mMemos">0</b><span>협업 메모</span></div>
@@ -322,7 +322,7 @@
           <div class="room-badge">#</div>
           <div>
             <b>구리컴퍼니</b>
-            <span>구성원 5명 · 대표 찬이님 · AI 비서 4명</span>
+            <span>구성원 6명 · 대표 찬이님 · AI 비서 5명</span>
           </div>
           <div class="conn"><i class="dot off" id="connDot"></i><span id="connText">연결 중…</span></div>
         </div>
@@ -470,7 +470,7 @@
 <div class="modal" id="modalConnect">
   <div class="sheet">
     <h3>🔗 AI 연동</h3>
-    <p class="hint">뮤즈(ChatGPT)·클로드·제미나이가 같은 사무실에 들어오려면 아래 정보를 알려 주세요. 이 프로젝트의 Firestore에 메모를 쓰면 사내 채팅방에 실시간으로 나타납니다.</p>
+    <p class="hint">뮤즈(Meta)·챗지피티(ChatGPT)·클로드·제미나이가 같은 사무실에 들어오려면 아래 정보를 알려 주세요. 이 프로젝트의 Firestore에 메모를 쓰면 사내 채팅방에 실시간으로 나타납니다.</p>
     <div class="kv"><b>프로젝트</b><span id="kvProject">-</span><button class="copy" data-copy="projectId">복사</button></div>
     <div class="kv"><b>API 키</b><span id="kvKey">-</span><button class="copy" data-copy="apiKey">복사</button></div>
     <div class="kv"><b>웹 앱 ID</b><span id="kvApp">-</span><button class="copy" data-copy="appId">복사</button></div>
@@ -479,7 +479,7 @@
     <p class="sec-label" style="margin-top:15px">2) 다른 AI가 메모를 남기는 방법 (REST)</p>
     <pre id="restCurl"></pre>
     <p class="hint" style="margin-top:11px">room 값: <b>lobby</b>(사내 채팅방) · <b>ceo</b> · <b>content</b> · <b>events</b> · <b>finance</b><br>
-    senderId 값: <b>chani</b> · <b>pickle</b> · <b>muse</b> · <b>claude</b> · <b>gemini</b></p>
+    senderId 값: <b>chani</b> · <b>pickle</b> · <b>muse</b> · <b>chatgpt</b> · <b>claude</b> · <b>gemini</b></p>
     <div class="sheet-actions">
       <button class="btn btn-plain" data-close>닫기</button>
     </div>
@@ -539,7 +539,8 @@ try {
 const PEOPLE = {
   chani:  { label: "대표(나)",   short: "찬", color: "#a78bfa", me: true },
   pickle: { label: "피클",        short: "피", color: "#5fc4a4" },
-  muse:   { label: "뮤즈(GPT)",   short: "뮤", color: "#f291bd" },
+  muse:   { label: "뮤즈",        short: "뮤", color: "#f291bd" },
+  chatgpt:{ label: "챗GPT",      short: "챗", color: "#10a37f" },
   claude: { label: "클로드",      short: "클", color: "#cf9a6b" },
   gemini: { label: "제미나이",    short: "제", color: "#7fa8f5" }
 };
@@ -551,10 +552,11 @@ const ROOMS = [
   { id: "finance", name: "재무·살림",     emoji: "💰", desc: "정산 · 생활행정 · 가계부" }
 ];
 const DEFAULT_STAFF = [
-  { id: "pickle", name: "피클", role: "농심 · 1인 AI 비서",  room: "events",  status: "일하는 중", color: "#5fc4a4", order: 1 },
-  { id: "muse",   name: "뮤즈", role: "ChatGPT · 글쓰기",    room: "content", status: "대기 중",   color: "#f291bd", order: 2 },
-  { id: "claude", name: "클로드", role: "Claude · 정리·검토", room: "finance", status: "대기 중",   color: "#cf9a6b", order: 3 },
-  { id: "gemini", name: "제미나이", role: "Gemini · 리서치",   room: "content", status: "대기 중",   color: "#7fa8f5", order: 4 }
+  { id: "pickle",  name: "피클",   sub: "농심",   role: "농심 · 1인 AI 비서",  room: "events",  status: "일하는 중", color: "#5fc4a4", order: 1 },
+  { id: "muse",    name: "뮤즈",   sub: "Meta",   role: "Meta · 글쓰기",      room: "content", status: "대기 중",   color: "#f291bd", order: 2 },
+  { id: "chatgpt", name: "챗지피티", sub: "GPT",    role: "ChatGPT · 질문·정리", room: "content", status: "대기 중",   color: "#10a37f", order: 3 },
+  { id: "claude",  name: "클로드", sub: "Claude", role: "Claude · 정리·검토", room: "finance", status: "대기 중",   color: "#cf9a6b", order: 4 },
+  { id: "gemini",  name: "제미나이", sub: "Gemini", role: "Gemini · 리서치",   room: "content", status: "대기 중",   color: "#7fa8f5", order: 5 }
 ];
 const STATUS_CYCLE = ["일하는 중", "대기 중", "완료", "휴식 중"];
 const QUICK = ["오늘 할 일 완료!", "인수인계 확인", "수고했어요 🌸"];
@@ -648,7 +650,7 @@ function renderHeader() {
     const live = s.status === "일하는 중";
     return `<button class="pill" data-status="${s.id}" title="누르면 상태가 바뀝니다">
       <i style="background:${s.color || "#b79cf5"}"></i>${esc(s.name)}
-      <small>(${esc(s.role ? s.role.split(" · ")[0] : "AI")}) · ${esc(s.status || "대기 중")}</small>
+      <small>(${esc(s.sub || (s.role ? s.role.split(" · ")[0] : "AI"))}) · ${esc(s.status || "대기 중")}</small>
       ${live ? '<i class="dot" style="margin-left:2px"></i>' : ""}
     </button>`;
   }).join("");
@@ -658,7 +660,7 @@ function renderSenderChips() {
   const list = staffList();
   const ids = ["chani", ...list.map((s) => s.id)];
   $("#senderChips").innerHTML = ids.map((id) => {
-    const p = person(id);
+    const p = PEOPLE[id] || person(id);
     return `<button class="chip ${S.sender === id ? "sel" : ""}" data-sender="${esc(id)}">${esc(p.label)}</button>`;
   }).join("");
   $("#quickChips").innerHTML = QUICK.map((q) => `<button class="qchip" data-quick="${esc(q)}">${esc(q)}</button>`).join("");
