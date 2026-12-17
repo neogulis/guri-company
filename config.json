@@ -1,0 +1,24 @@
+{
+  "project": "guri-company",
+  "projectDisplayName": "guri-company",
+  "projectNumber": "650056198508",
+  "console": "https://console.firebase.google.com/project/guri-company",
+  "billingPlan": "Spark (무료)",
+  "webApp": {
+    "nickname": "guri-office-web",
+    "appId": "1:650056198508:web:db90412d91d2a8ee2deb49"
+  },
+  "firebaseConfig": {
+    "apiKey": "AIzaSyDNEe0BkmKbuNjni6jjWWHSycYi72n2OEQ",
+    "authDomain": "guri-company.firebaseapp.com",
+    "projectId": "guri-company",
+    "storageBucket": "guri-company.firebasestorage.app",
+    "messagingSenderId": "650056198508",
+    "appId": "1:650056198508:web:db90412d91d2a8ee2deb49"
+  },
+  "restApi": {
+    "firestoreBase": "https://firestore.googleapis.com/v1/projects/guri-company/databases/(default)/documents",
+    "publicApiKey": "AIzaSyDNEe0BkmKbuNjni6jjWWHSycYi72n2OEQ",
+    "note": "뮤즈(ChatGPT)/클로드/제미나이는 REST API로 같은 Firestore에 메모를 남길 수 있음"
+  }
+}
